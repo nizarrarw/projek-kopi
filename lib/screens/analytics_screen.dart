@@ -34,9 +34,9 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final args = ModalRoute.of(context)!.settings.arguments as Map<String, dynamic>;
-    final String title = args['title'];
-    final Color color = args['color'];
+    final args = (ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?) ?? {};
+    final String title = args['title'] ?? 'Grafik';
+    final Color color  = args['color']  ?? Colors.green;
     final String sensorKey = title.contains('Suhu') ? 'suhu' : title.contains('Kelembaban') ? 'kelembapan' : 'intensitas';
 
     return Scaffold(

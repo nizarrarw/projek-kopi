@@ -46,14 +46,34 @@ class ImageResultScreen extends StatelessWidget {
                 color: const Color(0xFF1A1A1A),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.image, size: 80, color: Colors.grey),
-                  const SizedBox(height: 10),
-                  Text('Citra #${args['id']}', style: const TextStyle(color: Colors.grey)),
-                ],
-              ),
+              clipBehavior: Clip.hardEdge,
+              child: args['url_foto'] != null && args['url_foto'].toString().isNotEmpty
+                  ? Image.network(
+                      args['url_foto'],
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        return const Center(
+                          child: CircularProgressIndicator(color: Colors.green),
+                        );
+                      },
+                      errorBuilder: (context, error, stack) => Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.broken_image, size: 80, color: Colors.grey),
+                          Text('Citra #${args['id']}',
+                              style: const TextStyle(color: Colors.grey)),
+                        ],
+                      ),
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.image, size: 80, color: Colors.grey),
+                        Text('Citra #${args['id']}',
+                            style: const TextStyle(color: Colors.grey)),
+                      ],
+                    ),
             ),
             const SizedBox(height: 20),
             

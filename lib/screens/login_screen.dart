@@ -12,6 +12,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+  bool _obscurePassword = true; // Tambahan: State untuk mata password
 
   Future<void> _handleLogin() async {
     setState(() => _isLoading = true);
@@ -80,13 +81,24 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Divider(color: Colors.grey),
                     TextField(
                       controller: _passwordController,
-                      obscureText: true,
+                      obscureText: _obscurePassword, // Menggunakan variabel state
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.lock, color: Colors.green),
-                        suffixIcon: Icon(Icons.visibility, color: Colors.grey),
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.lock, color: Colors.green),
+                        // Menggunakan IconButton untuk aksi klik
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                            color: Colors.grey,
+                          ),
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                        ),
                         hintText: 'Password',
-                        hintStyle: TextStyle(color: Colors.grey),
+                        hintStyle: const TextStyle(color: Colors.grey),
                         border: InputBorder.none,
                       ),
                     ),

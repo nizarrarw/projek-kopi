@@ -30,16 +30,16 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.8
-  supabase_flutter: ^2.5.0
-  mqtt_client: ^10.2.0
+  cupertino_icons: ^1.0.9
+  supabase_flutter: ^2.12.4
+  mqtt_client: ^10.11.11
   provider: ^6.1.1
-  fl_chart: 0.63.0
-  intl: ^0.18.1
-  shared_preferences: ^2.2.0
+  fl_chart: ^1.2.0
+  intl: ^0.20.2
+  shared_preferences: ^2.5.5
 
 dependency_overrides:
-  win32: 5.0.8
+  win32: ^6.1.0
 
 dev_dependencies:
   flutter_test:
@@ -50,7 +50,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
