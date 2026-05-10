@@ -139,8 +139,13 @@ class MqttService extends ChangeNotifier {
   }
 
   // Kirim interval foto dalam menit
+  // Kirim 0 untuk stop
   void setIntervalFoto(int menit) {
-    _publish("kopi/setting/interval", menit.toString());
+    if (menit == 0) {
+      _publish("kopi/setting/interval", "0");
+    } else {
+      _publish("kopi/setting/interval", menit.toString());
+    }
   }
 
   // Trigger foto manual

@@ -85,10 +85,10 @@ class _RecordingScreenState extends State<RecordingScreen> {
       await SupabaseService().updateIntervalSetting(intervalVal);
       // Kirim interval ke ESP32 via MQTT
       mqtt.setIntervalFoto(intervalVal);
-      // Trigger foto pertama langsung
-      mqtt.triggerFoto();
       setState(() => _isRecording = true);
     } else {
+      // Kirim stop ke ESP32 Dev via MQTT
+      mqtt.setIntervalFoto(0);
       setState(() => _isRecording = false);
     }
 
