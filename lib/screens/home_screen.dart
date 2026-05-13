@@ -36,12 +36,12 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  final List<Widget> _screens = [
-    const MonitoringScreen(),
-    const ControlSettingsScreen(),
-    const RecordingScreen(),
-    const SettingsScreen(),
-  ];
+    List<Widget> get _screens => [
+      MonitoringScreen(onProfileTap: () => setState(() => _currentIndex = 3)),
+      const ControlSettingsScreen(),
+      const RecordingScreen(),
+      const SettingsScreen(),
+    ];
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
         showUnselectedLabels: false,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.grid_view), label: 'Monitoring'),
-          BottomNavigationBarItem(icon: Icon(Icons.build), label: 'Control'),
+          BottomNavigationBarItem(icon: Icon(Icons.tune), label: 'Control'),
           BottomNavigationBarItem(icon: Icon(Icons.access_time), label: 'Recording'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],

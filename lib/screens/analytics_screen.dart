@@ -21,7 +21,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   Future<void> _fetchLogs() async {
     try {
-      final data = await SupabaseService().getSensorLogs();
+      final data = await SupabaseService().getFotoDataset();
       setState(() {
         _logs = data;
         _isLoading = false;

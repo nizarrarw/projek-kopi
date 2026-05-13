@@ -246,9 +246,9 @@ class _RecordingScreenState extends State<RecordingScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
-                          'Galeri Citra Dataset',
-                          style: TextStyle(
+                        Text(
+                          'Galeri Citra Dataset (${_gallery.length} foto)',
+                          style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.bold),
@@ -281,23 +281,23 @@ class _RecordingScreenState extends State<RecordingScreen> {
                               itemCount: _gallery.length,
                               itemBuilder: (context, index) {
                                 final item = _gallery[index];
+                                final nomorFoto = index + 1;
+                                final timestamp = item['timestamp'] ?? '';
+                                final tanggal = timestamp.contains(' ') ? timestamp.split(' ')[0] : timestamp;
+                                final jam = timestamp.contains(' ') ? timestamp.split(' ')[1] : '';
+                                final jamSingkat = jam.length >= 5 ? jam.substring(0, 5) : jam;
+
                                 return GestureDetector(
                                   onTap: () => Navigator.pushNamed(
                                     context,
                                     '/image_result',
                                     arguments: {
                                       'id': item['id'].toString(),
-                                      'date': item['timestamp']
-                                              ?.split(' ')[0] ??
-                                          '',
-                                      'time': item['timestamp']
-                                              ?.split(' ')[1] ??
-                                          '',
+                                      'date': tanggal,
+                                      'time': jam,
                                       'temp': '${item['suhu']} °C',
-                                      'humidity':
-                                          '${item['kelembapan']} %',
-                                      'light':
-                                          '${item['intensitas']} Lux',
+                                      'humidity': '${item['kelembapan']} %',
+                                      'light': '${item['intensitas']} Lux',
                                       'location': 'Gudang Pengering',
                                       'intake': item['kipas1'] ?? 'OFF',
                                       'exhaust': item['kipas2'] ?? 'OFF',
@@ -307,23 +307,77 @@ class _RecordingScreenState extends State<RecordingScreen> {
                                   child: Container(
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF1A1A1A),
-                                      borderRadius:
-                                          BorderRadius.circular(15),
-                                      image: item['url_foto'] != null
-                                          ? DecorationImage(
-                                              image: NetworkImage(
-                                                  item['url_foto']),
-                                              fit: BoxFit.cover,
-                                            )
-                                          : null,
+                                      borderRadius: BorderRadius.circular(15),
                                     ),
-                                    child: item['url_foto'] == null
-                                        ? const Center(
-                                            child: Icon(Icons.image,
-                                                color: Colors.grey,
-                                                size: 50),
-                                          )
-                                        : null,
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        // Foto 75% tinggi card
+                                        Expanded(
+                                          flex: 3,
+                                          child: ClipRRect(
+                                            borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
+                                            child: item['url_foto'] != null
+                                                ? Image.network(
+                                                    item['url_foto'],
+                                                    fit: BoxFit.cover,
+                                                    errorBuilder: (_, __, ___) => const Center(
+                                                      child: Icon(Icons.broken_image, color: Colors.grey, size: 40),
+                                                    ),
+                                                    loadingBuilder: (_, child, progress) {
+                                                      if (progress == null) return child;
+                                                      return const Center(
+                                                        child: CircularProgressIndicator(color: Colors.green, strokeWidth: 2),
+                                                      );
+                                                    },
+                                                  )
+                                                : const Center(
+                                                    child: Icon(Icons.image, color: Colors.grey, size: 40),
+                                                  ),
+                                          ),
+                                        ),
+
+                                        // Caption bawah foto
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFF1A1A1A),
+                                            borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              // Badge nomor foto
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.green.withOpacity(0.2),
+                                                  borderRadius: BorderRadius.circular(6),
+                                                  border: Border.all(color: Colors.green.withOpacity(0.5)),
+                                                ),
+                                                child: Text(
+                                                  '#$nomorFoto',
+                                                  style: const TextStyle(
+                                                      color: Colors.green, fontSize: 10, fontWeight: FontWeight.bold),
+                                                ),
+                                              ),
+
+                                              // Tanggal dan jam
+                                              Column(
+                                                crossAxisAlignment: CrossAxisAlignment.end,
+                                                children: [
+                                                  Text(tanggal,
+                                                      style: const TextStyle(color: Colors.grey, fontSize: 8)),
+                                                  Text(jamSingkat,
+                                                      style: const TextStyle(
+                                                          color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 );
                               },

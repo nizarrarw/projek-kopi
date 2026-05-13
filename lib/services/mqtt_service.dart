@@ -29,14 +29,21 @@ class MqttService extends ChangeNotifier {
   String get timestamp  => _timestamp;
 
   // Getter batas
+  double _minSuhu = 0.0;
+  double _minRh   = 0.0;
+
   double get maxSuhu => _maxSuhu;
   double get maxRh   => _maxRh;
+  double get minSuhu => _minSuhu;
+  double get minRh   => _minRh;
 
   Function(String, bool)? onConnectionResult;
 
-  void setLimits(double suhuMax, double rhMax) {
+  void setLimits(double suhuMax, double rhMax, double suhuMin, double rhMin) {
     _maxSuhu = suhuMax;
     _maxRh   = rhMax;
+    _minSuhu = suhuMin;
+    _minRh   = rhMin;
     notifyListeners();
   }
 
@@ -76,12 +83,12 @@ class MqttService extends ChangeNotifier {
 
     if (client?.connectionStatus?.state == MqttConnectionState.connected) {
       debugPrint('MQTT: Terhubung!');
-      onConnectionResult?.call('✅ Terhubung ke Server Kopi', true);
+      onConnectionResult?.call(' Terhubung ke Server Kopi', true);
       _subscribeToTopics();
       notifyListeners();
       return true;
     } else {
-      onConnectionResult?.call('❌ Koneksi Gagal', false);
+      onConnectionResult?.call(' Koneksi Gagal', false);
       notifyListeners();
       return false;
     }

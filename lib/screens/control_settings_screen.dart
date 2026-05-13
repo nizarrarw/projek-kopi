@@ -12,7 +12,7 @@ class ControlSettingsScreen extends StatefulWidget {
 }
 
 class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
-  int _operatingMode = 1; // 0 = otomatis, 1 = manual
+  int _operatingMode = 0; // 0 = otomatis, 1 = manual
   final TextEditingController _tempMinController = TextEditingController();
   final TextEditingController _tempMaxController = TextEditingController();
   final TextEditingController _humMinController  = TextEditingController();

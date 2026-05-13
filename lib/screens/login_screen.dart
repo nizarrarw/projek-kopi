@@ -9,12 +9,18 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController();
+  final _emailController    = TextEditingController();
   final _passwordController = TextEditingController();
-  bool _isLoading = false;
-  bool _obscurePassword = true; // Tambahan: State untuk mata password
+  bool _isLoading       = false;
+  bool _obscurePassword = true;
 
   Future<void> _handleLogin() async {
+    if (_emailController.text.trim().isEmpty ||
+        _passwordController.text.trim().isEmpty) {
+      _showError('Email dan password tidak boleh kosong!');
+      return;
+    }
+
     setState(() => _isLoading = true);
     try {
       await SupabaseService().signIn(
@@ -26,13 +32,60 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-        );
+        final errorStr = e.toString().toLowerCase();
+        String pesanError = 'Login gagal, coba lagi.';
+
+        if (errorStr.contains('invalid_credentials') ||
+            errorStr.contains('invalid login credentials') ||
+            errorStr.contains('email or password')) {
+          pesanError = 'Email atau password salah!';
+        } else if (errorStr.contains('not confirmed')) {
+          pesanError = 'Email belum dikonfirmasi, cek inbox kamu.';
+        } else if (errorStr.contains('network') ||
+                   errorStr.contains('socket') ||
+                   errorStr.contains('connection')) {
+          pesanError = 'Tidak ada koneksi internet.';
+        } else if (errorStr.contains('too many') ||
+                   errorStr.contains('rate limit')) {
+          pesanError = 'Terlalu banyak percobaan, tunggu sebentar.';
+        } else if (errorStr.contains('user not found')) {
+          pesanError = 'Email atau password salah!';
+        }
+
+        _showError(pesanError);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showError(String pesan) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                pesan,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: Colors.red.shade700,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        margin: const EdgeInsets.all(16),
+        duration: const Duration(seconds: 3),
+      ),
+    );
   }
 
   @override
@@ -52,7 +105,10 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 30),
               const Text(
                 'Selamat Datang',
-                style: TextStyle(color: Colors.green, fontSize: 32, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                    color: Colors.green,
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold),
               ),
               const Text(
                 'Sistem Kendali Pengering Kopi',
@@ -70,6 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     TextField(
                       controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
                       style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(
                         prefixIcon: Icon(Icons.email, color: Colors.green),
@@ -81,21 +138,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     const Divider(color: Colors.grey),
                     TextField(
                       controller: _passwordController,
-                      obscureText: _obscurePassword, // Menggunakan variabel state
+                      obscureText: _obscurePassword,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.lock, color: Colors.green),
-                        // Menggunakan IconButton untuk aksi klik
+                        prefixIcon:
+                            const Icon(Icons.lock, color: Colors.green),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                            _obscurePassword
+                                ? Icons.visibility
+                                : Icons.visibility_off,
                             color: Colors.grey,
                           ),
-                          onPressed: () {
-                            setState(() {
-                              _obscurePassword = !_obscurePassword;
-                            });
-                          },
+                          onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword),
                         ),
                         hintText: 'Password',
                         hintStyle: const TextStyle(color: Colors.grey),
@@ -115,17 +171,31 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         child: _isLoading
-                            ? const CircularProgressIndicator(color: Colors.white)
+                            ? const CircularProgressIndicator(
+                                color: Colors.white)
                             : const Text(
                                 'Masuk ke Akun',
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                                style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white),
                               ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 30),
+
+              // Lupa Password dan Daftar — rapat tanpa jarak besar, warna sama hijau
+              const SizedBox(height: 10),
+              TextButton(
+                onPressed: () =>
+                    Navigator.pushNamed(context, '/forgot_password'),
+                child: const Text(
+                  'Lupa Password?',
+                  style: TextStyle(color: Colors.green),
+                ),
+              ),
               TextButton(
                 onPressed: () => Navigator.pushNamed(context, '/register'),
                 child: const Text(
