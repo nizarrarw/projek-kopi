@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/supabase_service.dart';
+import '../constants/app_colors.dart'; // <-- IMPORT APP COLORS DITAMBAHKAN
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -104,7 +105,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         content: Row(children: [
           Icon(
             isError ? Icons.error_outline : Icons.check_circle_outline,
-            color: Colors.white,
+            color: Colors.white, // Tetap putih untuk kontras
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -113,8 +114,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     color: Colors.white, fontWeight: FontWeight.bold)),
           ),
         ]),
+        // --- BERUBAH: Menggunakan warna notifikasi dari AppColors ---
         backgroundColor:
-            isError ? Colors.red.shade700 : Colors.green.shade700,
+            isError ? AppColors.error : AppColors.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -126,12 +128,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      // --- BERUBAH: Background Utama ---
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.green),
+          // --- BERUBAH: Warna Ikon Back ---
+          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -152,12 +156,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         const Text(
           'Lupa Password?',
           style: TextStyle(
-              color: Colors.green, fontSize: 32, fontWeight: FontWeight.bold),
+              // --- BERUBAH: Warna Judul ---
+              color: AppColors.primary, fontSize: 32, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         const Text(
           'Masukkan email akun kamu. Kami akan kirim kode verifikasi 6 angka ke inbox kamu.',
-          style: TextStyle(color: Colors.grey, fontSize: 14),
+          // --- BERUBAH: Warna Sub-judul ---
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
         ),
         const SizedBox(height: 50),
 
@@ -165,18 +171,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A1A),
+            // --- BERUBAH: Latar Belakang Form ---
+            color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(25),
-            border: Border.all(color: Colors.grey.withOpacity(0.3)),
+            // --- BERUBAH: Garis Pinggir Form ---
+            border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.3)),
           ),
           child: TextField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
-            style: const TextStyle(color: Colors.white),
+            // --- BERUBAH: Warna Teks Inputan ---
+            style: const TextStyle(color: AppColors.textMain),
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.email, color: Colors.green),
+              // --- BERUBAH: Warna Ikon ---
+              prefixIcon: Icon(Icons.email, color: AppColors.primary),
               hintText: 'Email',
-              hintStyle: TextStyle(color: Colors.grey),
+              // --- BERUBAH: Warna Placeholder/Hint ---
+              hintStyle: TextStyle(color: AppColors.textSecondary),
               border: InputBorder.none,
             ),
           ),
@@ -190,8 +201,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           child: ElevatedButton(
             onPressed: _isLoading ? null : _handleKirimOTP,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              disabledBackgroundColor: Colors.green.withOpacity(0.3),
+              // --- BERUBAH: Warna Tombol ---
+              backgroundColor: AppColors.primary,
+              // --- BERUBAH: Warna Tombol saat Loading ---
+              disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.3),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(15)),
             ),
@@ -211,7 +224,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           child: TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Kembali ke Login',
-                style: TextStyle(color: Colors.green)),
+                // --- BERUBAH: Warna Teks Bawah ---
+                style: TextStyle(color: AppColors.primary)),
           ),
         ),
       ],
@@ -225,19 +239,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       children: [
         const CircleAvatar(
           radius: 40,
-          backgroundColor: Color(0xFF1A1A1A),
-          child: Icon(Icons.mark_email_read, size: 40, color: Colors.green),
+          // --- BERUBAH: Latar Belakang Ikon ---
+          backgroundColor: AppColors.cardBg,
+          // --- BERUBAH: Warna Ikon ---
+          child: Icon(Icons.mark_email_read, size: 40, color: AppColors.primary),
         ),
         const SizedBox(height: 24),
         const Text(
           'Cek Email Kamu',
           style: TextStyle(
-              color: Colors.green, fontSize: 28, fontWeight: FontWeight.bold),
+              // --- BERUBAH: Warna Judul ---
+              color: AppColors.primary, fontSize: 28, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Text(
           'Kode verifikasi 6 angka sudah dikirim ke:\n$_email\n\nMasukkan kode tersebut di bawah ini.',
-          style: const TextStyle(color: Colors.grey, fontSize: 14),
+          // --- BERUBAH: Warna Subteks ---
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
         ),
         const SizedBox(height: 40),
 
@@ -245,9 +263,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A1A1A),
+            // --- BERUBAH: Latar Belakang Kotak OTP ---
+            color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(25),
-            border: Border.all(color: Colors.green.withOpacity(0.5)),
+            // --- BERUBAH: Garis Pinggir Kotak OTP ---
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.5)),
           ),
           child: TextField(
             controller: _otpController,
@@ -255,11 +275,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             maxLength: 6,
             textAlign: TextAlign.center,
             style: const TextStyle(
-                color: Colors.white, fontSize: 28, letterSpacing: 12),
+                // --- BERUBAH: Warna Teks Inputan ---
+                color: AppColors.textMain, fontSize: 28, letterSpacing: 12),
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.lock_open, color: Colors.green),
+              // --- BERUBAH: Warna Ikon ---
+              prefixIcon: Icon(Icons.lock_open, color: AppColors.primary),
               hintText: '000000',
-              hintStyle: TextStyle(color: Colors.grey, letterSpacing: 8),
+              // --- BERUBAH: Warna Placeholder/Hint ---
+              hintStyle: TextStyle(color: AppColors.textSecondary, letterSpacing: 8),
               border: InputBorder.none,
               counterText: '', // sembunyikan counter maxLength
             ),
@@ -274,8 +297,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           child: ElevatedButton(
             onPressed: _isLoading ? null : _handleVerifikasiOTP,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              disabledBackgroundColor: Colors.green.withOpacity(0.3),
+              // --- BERUBAH: Warna Tombol ---
+              backgroundColor: AppColors.primary,
+              // --- BERUBAH: Warna Tombol saat Loading ---
+              disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.3),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(15)),
             ),
@@ -303,7 +328,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     }),
             child: const Text(
               'Kirim ulang kode',
-              style: TextStyle(color: Colors.green),
+              // --- BERUBAH: Warna Teks Bawah ---
+              style: TextStyle(color: AppColors.primary),
             ),
           ),
         ),

@@ -2,7 +2,7 @@
     package="com.example.coffee_iot_flutter">
     <uses-permission android:name="android.permission.INTERNET" />
     <application
-        android:label="coffee_iot_flutter"
+        android:label="Iot Kopi"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

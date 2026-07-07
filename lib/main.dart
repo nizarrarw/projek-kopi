@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:app_links/app_links.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+// --- IMPORT APP COLORS ---
+import 'constants/app_colors.dart'; 
+// -------------------------
+
 import 'services/mqtt_service.dart';
 import 'screens/login_screen.dart';
 import 'screens/register_screen.dart';
@@ -10,6 +16,7 @@ import 'screens/analytics_screen.dart';
 import 'screens/image_result_screen.dart';
 import 'screens/change_password_screen.dart';
 import 'screens/forgot_password_screen.dart';
+import 'screens/splash_screen.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -61,13 +68,72 @@ class MyApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       title: 'Coffee IoT',
       debugShowCheckedModeBanner: false,
+      
+      // --- KONFIGURASI TEMA LIGHT MODE (TERPUSAT) ---
       theme: ThemeData(
-        brightness: Brightness.dark,
-        primarySwatch: Colors.green,
-        scaffoldBackgroundColor: Colors.black,
+        useMaterial3: true,
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: AppColors.background,
+        primaryColor: AppColors.primary,
+        
+        // ColorScheme untuk warna dasar komponen Material (Tombol, Dialog, dll)
+        colorScheme: const ColorScheme.light(
+          primary: AppColors.primary,
+          secondary: AppColors.primary,
+          surface: AppColors.cardBg,
+          error: AppColors.error,
+          onPrimary: Colors.white,
+          onSurface: AppColors.textMain,
+        ),
+        
+        // Menerapkan Google Fonts (Poppins) dengan pewarnaan dari AppColors
+        textTheme: GoogleFonts.poppinsTextTheme(
+          ThemeData.light().textTheme,
+        ).copyWith(
+          displayLarge: GoogleFonts.poppins(color: AppColors.textMain, fontWeight: FontWeight.bold),
+          displayMedium: GoogleFonts.poppins(color: AppColors.textMain, fontWeight: FontWeight.bold),
+          headlineLarge: GoogleFonts.poppins(color: AppColors.textMain, fontWeight: FontWeight.bold),
+          headlineMedium: GoogleFonts.poppins(color: AppColors.textMain, fontWeight: FontWeight.w600),
+          titleLarge: GoogleFonts.poppins(color: AppColors.textMain, fontWeight: FontWeight.w600),
+          bodyLarge: GoogleFonts.poppins(color: AppColors.textMain),
+          bodyMedium: GoogleFonts.poppins(color: AppColors.textMain),
+          bodySmall: GoogleFonts.poppins(color: AppColors.textSecondary),
+          labelLarge: GoogleFonts.poppins(color: AppColors.textMain, fontWeight: FontWeight.w500),
+        ),
+        
+        // Tema AppBar Global (Biar transparan dan tulisannya otomatis ikut tema)
+        appBarTheme: AppBarTheme(
+          backgroundColor: AppColors.background,
+          elevation: 0,
+          centerTitle: true,
+          iconTheme: const IconThemeData(color: AppColors.textMain),
+          titleTextStyle: GoogleFonts.poppins(
+            color: AppColors.textMain,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        
+        // Tema Card Global (Otomatis membulat dan punya bayangan halus)
+        cardTheme: CardThemeData(
+          color: AppColors.cardBg,
+          elevation: 2,
+          shadowColor: Colors.black.withValues(alpha: 0.05),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+
+        // Tema Ikon Global
+        iconTheme: const IconThemeData(
+          color: AppColors.textMain,
+        ),
       ),
-      initialRoute: '/login',
+      // ----------------------------------------------
+      
+      initialRoute: '/',
       routes: {
+        '/':                (context) => const SplashScreen(),
         '/login':           (context) => const LoginScreen(),
         '/register':        (context) => const RegisterScreen(),
         '/home':            (context) => const HomeScreen(),

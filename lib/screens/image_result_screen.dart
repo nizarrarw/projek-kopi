@@ -4,6 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:http/http.dart' as http;
+import '../constants/app_colors.dart'; 
 
 class ImageResultScreen extends StatelessWidget {
   const ImageResultScreen({super.key});
@@ -14,19 +15,17 @@ class ImageResultScreen extends StatelessWidget {
 
   Future<void> _exportPDF(
       BuildContext context, Map<String, dynamic> args) async {
-    // Tampilkan loading
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (_) => const Center(
-        child: CircularProgressIndicator(color: Colors.green),
+        child: CircularProgressIndicator(color: AppColors.primary),
       ),
     );
 
     try {
       final pdf = pw.Document();
 
-      // Download foto dari URL untuk dimasukkan ke PDF
       pw.MemoryImage? fotoImage;
       final urlFoto = args['url_foto']?.toString() ?? '';
       if (urlFoto.isNotEmpty) {
@@ -40,7 +39,6 @@ class ImageResultScreen extends StatelessWidget {
         }
       }
 
-      // Buat halaman PDF
       pdf.addPage(
         pw.Page(
           pageFormat: PdfPageFormat.a4,
@@ -49,7 +47,6 @@ class ImageResultScreen extends StatelessWidget {
             return pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                // ── Header ──
                 pw.Container(
                   width: double.infinity,
                   padding: const pw.EdgeInsets.all(16),
@@ -82,7 +79,6 @@ class ImageResultScreen extends StatelessWidget {
 
                 pw.SizedBox(height: 20),
 
-                // ── Info Waktu ──
                 pw.Text(
                   'Tanggal & Waktu: ${args['date']} - ${args['time']}',
                   style: pw.TextStyle(
@@ -95,7 +91,6 @@ class ImageResultScreen extends StatelessWidget {
                 pw.Divider(),
                 pw.SizedBox(height: 16),
 
-                // ── Foto ──
                 if (fotoImage != null) ...[
                   pw.Center(
                     child: pw.Container(
@@ -122,7 +117,6 @@ class ImageResultScreen extends StatelessWidget {
                   pw.SizedBox(height: 16),
                 ],
 
-                // ── Data Sensor ──
                 pw.Text(
                   'Data Sensor',
                   style: pw.TextStyle(
@@ -151,7 +145,6 @@ class ImageResultScreen extends StatelessWidget {
                 pw.Divider(),
                 pw.SizedBox(height: 8),
 
-                // ── Footer ──
                 pw.Text(
                   'Diekspor dari Aplikasi Monitoring Kopi',
                   style: const pw.TextStyle(
@@ -165,10 +158,8 @@ class ImageResultScreen extends StatelessWidget {
         ),
       );
 
-      // Tutup loading
       if (context.mounted) Navigator.pop(context);
 
-      // Tampilkan preview PDF + opsi simpan/share
       await Printing.layoutPdf(
         onLayout: (PdfPageFormat format) async => pdf.save(),
         name:
@@ -176,11 +167,11 @@ class ImageResultScreen extends StatelessWidget {
       );
     } catch (e) {
       if (context.mounted) {
-        Navigator.pop(context); // tutup loading
+        Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Gagal membuat PDF: $e'),
-            backgroundColor: Colors.red.shade700,
+            backgroundColor: AppColors.error,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
@@ -231,18 +222,18 @@ class ImageResultScreen extends StatelessWidget {
         };
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         title: const Text(
           'Detail Data Citra',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.textMain),
         ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.grey),
+          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
           onPressed: () => Navigator.pop(context),
         ),
-        // Icon download dihapus
       ),
       body: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -253,8 +244,9 @@ class ImageResultScreen extends StatelessWidget {
               height: 250,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A1A),
+                color: AppColors.cardBg,
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.15)),
               ),
               clipBehavior: Clip.hardEdge,
               child: args['url_foto'] != null &&
@@ -265,26 +257,26 @@ class ImageResultScreen extends StatelessWidget {
                       loadingBuilder: (context, child, progress) {
                         if (progress == null) return child;
                         return const Center(
-                          child:
-                              CircularProgressIndicator(color: Colors.green),
+                          child: CircularProgressIndicator(color: AppColors.primary),
                         );
                       },
                       errorBuilder: (context, error, stack) => Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const Icon(Icons.broken_image,
-                              size: 80, color: Colors.grey),
+                              size: 80, color: AppColors.textSecondary),
                           Text('Citra #${args['id']}',
-                              style: const TextStyle(color: Colors.grey)),
+                              style: const TextStyle(color: AppColors.textSecondary)),
                         ],
                       ),
                     )
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.image, size: 80, color: Colors.grey),
+                        const Icon(Icons.image, 
+                            size: 80, color: AppColors.textSecondary),
                         Text('Citra #${args['id']}',
-                            style: const TextStyle(color: Colors.grey)),
+                            style: const TextStyle(color: AppColors.textSecondary)),
                       ],
                     ),
             ),
@@ -294,41 +286,43 @@ class ImageResultScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF1A1A1A),
+                color: AppColors.cardBg,
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.15)),
               ),
               child: Column(
                 children: [
-                  // Tanggal & waktu
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       const Icon(Icons.calendar_today,
-                          color: Colors.green, size: 16),
+                          color: AppColors.primary, size: 16),
                       const SizedBox(width: 8),
                       Text(
                         '${args['date']} - ${args['time']}',
                         style: const TextStyle(
-                            color: Colors.green,
+                            color: AppColors.primary,
                             fontWeight: FontWeight.bold,
                             fontSize: 16),
                       ),
                     ],
                   ),
-                  // Lokasi dihapus
-                  const Divider(color: Colors.grey, height: 30),
+                  Divider(color: AppColors.textSecondary.withValues(alpha: 0.3), height: 30),
 
                   _buildDataRow(
                       'Suhu', args['temp'], 'Kelembaban', args['humidity']),
                   const SizedBox(height: 15),
+                  
+                  // --- BERUBAH: Mengirimkan string kosong ('') untuk menghapus kolom Mode ---
                   _buildDataRow(
-                      'Cahaya', args['light'], 'Mode', 'Terjadwal'),
-                  const Divider(color: Colors.grey, height: 30),
+                      'Cahaya', args['light'], '', ''),
+                      
+                  Divider(color: AppColors.textSecondary.withValues(alpha: 0.3), height: 30),
 
                   _buildDataRow(
                       'Kipas 1 (Intake)', args['intake'],
                       'Kipas 2 (Exhaust)', args['exhaust'],
-                    valueColor: Colors.green,
+                    valueColor: AppColors.primary,
                   ),
                 ],
               ),
@@ -342,7 +336,7 @@ class ImageResultScreen extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => _exportPDF(context, args),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
+                  backgroundColor: AppColors.primary,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(15),
                   ),
@@ -361,12 +355,13 @@ class ImageResultScreen extends StatelessWidget {
     );
   }
 
+  // --- BERUBAH: Menambahkan logika untuk menyembunyikan kolom kanan jika string kosong ---
   Widget _buildDataRow(
     String label1,
     String value1,
     String label2,
     String value2, {
-    Color valueColor = Colors.white,
+    Color? valueColor, 
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -376,30 +371,32 @@ class ImageResultScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(label1,
-                  style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
               const SizedBox(height: 4),
               Text(': $value1',
                   style: TextStyle(
-                      color: valueColor,
+                      color: valueColor ?? AppColors.textMain,
                       fontWeight: FontWeight.bold,
                       fontSize: 15)),
             ],
           ),
         ),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label2,
-                  style: const TextStyle(color: Colors.grey, fontSize: 12)),
-              const SizedBox(height: 4),
-              Text(': $value2',
-                  style: TextStyle(
-                      color: valueColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15)),
-            ],
-          ),
+          child: label2.isEmpty 
+              ? const SizedBox.shrink() // Jika kosong, sembunyikan sepenuhnya
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label2,
+                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                    const SizedBox(height: 4),
+                    Text(': $value2',
+                        style: TextStyle(
+                            color: valueColor ?? AppColors.textMain,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15)),
+                  ],
+                ),
         ),
       ],
     );

@@ -1,12 +1,13 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:excel/excel.dart';
+import 'package:excel/excel.dart' hide Border;
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import '../services/supabase_service.dart';
 import '../services/mqtt_service.dart';
 import 'package:mqtt_client/mqtt_client.dart';
+import '../constants/app_colors.dart'; // <-- IMPORT APP COLORS DITAMBAHKAN
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -40,7 +41,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  // ── Export foto_dataset ke Excel ──
+  // ── Export foto_dataset ke Excel (Warna Excel Tetap Dipertahankan) ──
   Future<void> _exportExcel() async {
     setState(() => _isExporting = true);
 
@@ -51,9 +52,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (data.isEmpty) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Belum ada data dataset untuk diexport!'),
-              backgroundColor: Colors.orange,
+            SnackBar(
+              content: const Text('Belum ada data dataset untuk diexport!'),
+              // --- BERUBAH: Warna Notifikasi Peringatan ---
+              backgroundColor: AppColors.warning,
             ),
           );
         }
@@ -71,12 +73,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         'Suhu (°C)',
         'Kelembapan (%)',
         'Intensitas Cahaya (Lux)',
-        'Kipas 1 (Exhaust)',
-        'Kipas 2 (Intake)',
-        'URL Foto',
+        'Kipas 1 (Intake)',
+        'Kipas 2 (Exhaust)',
       ];
 
-      // Style header
+      // Style header (Dibiarkan tetap hijau standar Excel)
       for (int i = 0; i < headers.length; i++) {
         final cell = sheet.cell(
             CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
@@ -88,56 +89,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
       }
 
-      // Isi data
+      // Isi data — tanpa URL Foto
       for (int i = 0; i < data.length; i++) {
         final row = data[i];
         final rowIndex = i + 1;
 
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: 0, rowIndex: rowIndex))
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: rowIndex))
             .value = IntCellValue(i + 1);
 
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: 1, rowIndex: rowIndex))
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: rowIndex))
             .value = TextCellValue(row['timestamp']?.toString() ?? '-');
 
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: 2, rowIndex: rowIndex))
-            .value = DoubleCellValue(
-                double.tryParse(row['suhu'].toString()) ?? 0);
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: rowIndex))
+            .value = DoubleCellValue(double.tryParse(row['suhu'].toString()) ?? 0);
 
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: 3, rowIndex: rowIndex))
-            .value = DoubleCellValue(
-                double.tryParse(row['kelembapan'].toString()) ?? 0);
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: rowIndex))
+            .value = DoubleCellValue(double.tryParse(row['kelembapan'].toString()) ?? 0);
 
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: 4, rowIndex: rowIndex))
-            .value = DoubleCellValue(
-                double.tryParse(row['intensitas'].toString()) ?? 0);
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: rowIndex))
+            .value = DoubleCellValue(double.tryParse(row['intensitas'].toString()) ?? 0);
 
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: 5, rowIndex: rowIndex))
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: rowIndex))
             .value = TextCellValue(row['kipas1']?.toString() ?? '-');
 
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: 6, rowIndex: rowIndex))
+        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: rowIndex))
             .value = TextCellValue(row['kipas2']?.toString() ?? '-');
-
-        sheet
-            .cell(CellIndex.indexByColumnRow(
-                columnIndex: 7, rowIndex: rowIndex))
-            .value = TextCellValue(row['url_foto']?.toString() ?? '-');
       }
 
-      // Set lebar kolom
+      // Set lebar kolom — tanpa kolom URL
       sheet.setColumnWidth(0, 5);
       sheet.setColumnWidth(1, 22);
       sheet.setColumnWidth(2, 12);
@@ -145,7 +124,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       sheet.setColumnWidth(4, 24);
       sheet.setColumnWidth(5, 18);
       sheet.setColumnWidth(6, 18);
-      sheet.setColumnWidth(7, 50);
 
       // Simpan file
       final dir = await getApplicationDocumentsDirectory();
@@ -170,7 +148,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SnackBar(
             content: Text(
                 '✓ Export berhasil — ${data.length} data tersimpan'),
-            backgroundColor: Colors.green,
+            // --- BERUBAH: Warna Notifikasi Sukses ---
+            backgroundColor: AppColors.success,
           ),
         );
       }
@@ -179,7 +158,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Gagal export: $e'),
-            backgroundColor: Colors.red,
+            // --- BERUBAH: Warna Notifikasi Error ---
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -194,7 +174,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final user = SupabaseService().currentUser;
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      // --- BERUBAH: Background UI Utama ---
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -206,14 +187,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(15),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1A1A1A),
+                    // --- BERUBAH: Background Kartu Profil ---
+                    color: AppColors.cardBg,
                     borderRadius: BorderRadius.circular(20),
+                    // --- BERUBAH: Garis pinggir halus ---
+                    border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.15)),
                   ),
                   child: Row(
                     children: [
                       const CircleAvatar(
                         radius: 30,
-                        backgroundColor: Colors.green,
+                        // --- BERUBAH: Warna Avatar ---
+                        backgroundColor: AppColors.primary,
                         child: Icon(Icons.person,
                             color: Colors.white, size: 40),
                       ),
@@ -226,8 +211,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   width: 100,
                                   height: 16,
                                   child: LinearProgressIndicator(
-                                    color: Colors.green,
-                                    backgroundColor: Colors.grey,
+                                    // --- BERUBAH: Warna Loading ---
+                                    color: AppColors.primary,
+                                    backgroundColor: AppColors.background,
                                   ),
                                 )
                               : Text(
@@ -235,7 +221,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       ? _namaLengkap
                                       : 'Admin Kopi',
                                   style: const TextStyle(
-                                    color: Colors.white,
+                                    // --- BERUBAH: Warna Nama Profil ---
+                                    color: AppColors.textMain,
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -244,12 +231,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Text(
                             user?.email ?? 'admin@coffee.io',
                             style: const TextStyle(
-                                color: Colors.grey, fontSize: 12),
+                                // --- BERUBAH: Warna Email Profil ---
+                                color: AppColors.textSecondary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                ),
                           ),
                           const Text(
                             'Status: Active User',
                             style: TextStyle(
-                                color: Colors.green, fontSize: 12),
+                                // --- BERUBAH: Warna Status Profil ---
+                                color: AppColors.success,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                ),
                           ),
                         ],
                       ),
@@ -264,7 +259,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _buildSettingsCard([
                   _buildConnectionStatus(
                       'Database Supabase', true, Icons.storage),
-                  const Divider(color: Colors.grey, height: 1),
+                  // --- BERUBAH: Warna Garis Pemisah Menu ---
+                  Divider(color: AppColors.textSecondary.withValues(alpha: 0.2), height: 1),
                   _buildConnectionStatus(
                     'MQTT Broker (EMQX)',
                     mqtt.client?.connectionStatus?.state ==
@@ -284,12 +280,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
-                                color: Colors.green, strokeWidth: 2),
+                                // --- BERUBAH: Warna Loading ---
+                                color: AppColors.primary, strokeWidth: 2),
                           ),
                           title: Text(
                             'Menyiapkan file Excel...',
                             style: TextStyle(
-                                color: Colors.grey, fontSize: 14),
+                                // --- BERUBAH: Warna Teks Loading ---
+                                color: AppColors.textSecondary, fontSize: 14),
                           ),
                         )
                       : _buildSettingItem(
@@ -303,14 +301,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                 // ── Keamanan ──
                 _buildSectionTitle('Keamanan'),
-                _buildSettingItem(
-                    Icons.lock_reset, 'Ganti Password Akun', () {
-                  Navigator.pushNamed(
-                    context,
-                    '/change_password',
-                    arguments: {'dari_reset': false},
-                  );
-                }),
+                _buildSettingsCard([
+                  _buildSettingItem(
+                      Icons.lock_reset, 'Ganti Password Akun', () {
+                    Navigator.pushNamed(
+                      context,
+                      '/change_password',
+                      arguments: {'dari_reset': false},
+                    );
+                  }),
+                ]),
 
                 const SizedBox(height: 30),
 
@@ -319,25 +319,70 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   width: double.infinity,
                   height: 55,
                   child: ElevatedButton.icon(
-                    onPressed: () async {
+                  onPressed: () async {
+                    final konfirmasi = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        // --- BERUBAH: Latar Belakang Dialog ---
+                        backgroundColor: AppColors.cardBg,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                        title: const Row(
+                          children: [
+                            Icon(Icons.logout, color: AppColors.error),
+                            SizedBox(width: 10),
+                            Text('Keluar dari Akun',
+                                // --- BERUBAH: Warna Judul Dialog ---
+                                style: TextStyle(color: AppColors.textMain, fontSize: 18)),
+                          ],
+                        ),
+                        content: const Text(
+                          'Apakah kamu yakin ingin keluar dari akun ini?',
+                          // --- BERUBAH: Warna Teks Konten Dialog ---
+                          style: TextStyle(color: AppColors.textSecondary),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Batal',
+                                // --- BERUBAH: Warna Tombol Batal ---
+                                style: TextStyle(color: AppColors.primary)),
+                          ),
+                          ElevatedButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            style: ElevatedButton.styleFrom(
+                              // --- BERUBAH: Warna Tombol Keluar di Dialog ---
+                              backgroundColor: AppColors.error,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10)),
+                            ),
+                            child: const Text('Keluar',
+                                style: TextStyle(color: Colors.white)),
+                          ),
+                        ],
+                      ),
+                    );
+
+                    if (konfirmasi == true) {
                       await SupabaseService().signOut();
                       if (context.mounted) {
                         Navigator.pushReplacementNamed(context, '/login');
                       }
-                    },
+                    }
+                  },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.redAccent.withOpacity(0.8),
+                      // --- BERUBAH: Warna Latar Tombol Keluar ---
+                      backgroundColor: AppColors.error.withValues(alpha: 0.8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15),
                       ),
                     ),
-                    icon: const Icon(Icons.logout, color: Colors.white),
+                    icon: const Icon(Icons.logout, color: Colors.white), // Tetap putih
                     label: const Text(
                       'Keluar dari Akun',
                       style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white),
+                          color: Colors.white), // Tetap putih
                     ),
                   ),
                 ),
@@ -356,7 +401,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: Text(
         title,
         style: const TextStyle(
-            color: Colors.grey,
+            // --- BERUBAH: Warna Judul Seksi/Kategori ---
+            color: AppColors.textSecondary,
             fontSize: 13,
             fontWeight: FontWeight.bold),
       ),
@@ -366,8 +412,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildSettingsCard(List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        // --- BERUBAH: Latar Belakang Kartu Pengaturan ---
+        color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(20),
+        // --- BERUBAH: Garis pinggir halus ---
+        border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.15)),
       ),
       child: Column(children: children),
     );
@@ -376,13 +425,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildSettingItem(IconData icon, String title, VoidCallback? onTap,
       {String? trailing}) {
     return ListTile(
-      leading: Icon(icon, color: Colors.green, size: 22),
+      // --- BERUBAH: Warna Ikon Leading ---
+      leading: Icon(icon, color: AppColors.primary, size: 22),
       title: Text(title,
-          style: const TextStyle(color: Colors.white, fontSize: 14)),
+          // --- BERUBAH: Warna Teks Menu ---
+          style: const TextStyle(color: AppColors.textMain, fontSize: 14)),
       trailing: trailing != null
           ? Text(trailing,
-              style: const TextStyle(color: Colors.grey, fontSize: 12))
-          : const Icon(Icons.chevron_right, color: Colors.grey, size: 18),
+              // --- BERUBAH: Warna Teks Trailing ---
+              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12))
+          // --- BERUBAH: Warna Ikon Panah Kanan ---
+          : const Icon(Icons.chevron_right, color: AppColors.textSecondary, size: 18),
       onTap: onTap,
     );
   }
@@ -390,10 +443,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget _buildConnectionStatus(
       String title, bool isConnected, IconData icon) {
     return ListTile(
+      // --- BERUBAH: Warna Ikon Status Database/MQTT ---
       leading: Icon(icon,
-          color: isConnected ? Colors.blue : Colors.red, size: 22),
+          color: isConnected ? AppColors.info : AppColors.error, size: 22),
       title: Text(title,
-          style: const TextStyle(color: Colors.white, fontSize: 14)),
+          // --- BERUBAH: Warna Teks Nama Layanan ---
+          style: const TextStyle(color: AppColors.textMain, fontSize: 14)),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -402,14 +457,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             height: 8,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: isConnected ? Colors.green : Colors.red,
+              // --- BERUBAH: Warna Titik Indikator ---
+              color: isConnected ? AppColors.success : AppColors.error,
             ),
           ),
           const SizedBox(width: 8),
           Text(
             isConnected ? 'Online' : 'Offline',
             style: TextStyle(
-                color: isConnected ? Colors.green : Colors.red,
+                // --- BERUBAH: Warna Teks Online/Offline ---
+                color: isConnected ? AppColors.success : AppColors.error,
                 fontSize: 12,
                 fontWeight: FontWeight.bold),
           ),

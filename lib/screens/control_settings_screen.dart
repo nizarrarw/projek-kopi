@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/mqtt_service.dart';
 import '../services/supabase_service.dart';
+import '../constants/app_colors.dart'; // <-- IMPORT APP COLORS DITAMBAHKAN
 
 class ControlSettingsScreen extends StatefulWidget {
   const ControlSettingsScreen({super.key});
@@ -60,9 +61,10 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
         _humMinController.text.isEmpty  ||
         _humMaxController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Semua kolom batas harus diisi!'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: const Text('Semua kolom batas harus diisi!'),
+          // --- BERUBAH: Warna Notifikasi Peringatan ---
+          backgroundColor: AppColors.warning,
         ),
       );
       return;
@@ -76,18 +78,20 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
     // Validasi logika
     if (suhuMin >= suhuMax) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Suhu min harus lebih kecil dari suhu max!'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: const Text('Suhu min harus lebih kecil dari suhu max!'),
+          // --- BERUBAH: Warna Notifikasi Peringatan ---
+          backgroundColor: AppColors.warning,
         ),
       );
       return;
     }
     if (rhMin >= rhMax) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('RH min harus lebih kecil dari RH max!'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: const Text('RH min harus lebih kecil dari RH max!'),
+          // --- BERUBAH: Warna Notifikasi Peringatan ---
+          backgroundColor: AppColors.warning,
         ),
       );
       return;
@@ -113,9 +117,10 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('✅ Pengaturan Tersimpan & Terkirim ke ESP32'),
-            backgroundColor: Colors.green,
+          SnackBar(
+            content: const Text('✅ Pengaturan Tersimpan & Terkirim ke ESP32'),
+            // --- BERUBAH: Warna Notifikasi Sukses ---
+            backgroundColor: AppColors.success,
           ),
         );
       }
@@ -124,7 +129,8 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('❌ Gagal: $e'),
-            backgroundColor: Colors.red,
+            // --- BERUBAH: Warna Notifikasi Error ---
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -136,11 +142,13 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      // --- BERUBAH: Background Scaffold Utama ---
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: _isLoading
             ? const Center(
-                child: CircularProgressIndicator(color: Colors.green))
+                // --- BERUBAH: Warna Loading Indicator ---
+                child: CircularProgressIndicator(color: AppColors.primary))
             : SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.all(20.0),
@@ -150,13 +158,15 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
                       const Text(
                         'Pengaturan',
                         style: TextStyle(
-                            color: Colors.white,
+                            // --- BERUBAH: Warna Judul Utama ---
+                            color: AppColors.textMain,
                             fontSize: 32,
                             fontWeight: FontWeight.bold),
                       ),
                       const Text(
                         'Batas Sensor & Mode Operasi',
-                        style: TextStyle(color: Colors.grey, fontSize: 16),
+                        // --- BERUBAH: Warna Sub-judul ---
+                        style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
                       ),
                       const SizedBox(height: 30),
 
@@ -188,15 +198,19 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
                       Container(
                         padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1A1A1A),
+                          // --- BERUBAH: Background Kartu Mode Operasi ---
+                          color: AppColors.cardBg,
                           borderRadius: BorderRadius.circular(20),
+                          // --- BERUBAH: Menambahkan border halus agar serasi ---
+                          border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.15)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text('Mode Operasi',
                                 style: TextStyle(
-                                    color: Colors.white,
+                                    // --- BERUBAH: Warna Judul Kartu Mode ---
+                                    color: AppColors.textMain,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16)),
                             const SizedBox(height: 10),
@@ -206,12 +220,15 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
                               onChanged: (val) =>
                                   setState(() => _operatingMode = val!),
                               title: const Text('Mode Otomatis',
-                                  style: TextStyle(color: Colors.white)),
-                              activeColor: Colors.green,
+                                  // --- BERUBAH: Warna Teks Radio Button ---
+                                  style: TextStyle(color: AppColors.textMain)),
+                              // --- BERUBAH: Warna Lingkaran Radio Button (Aktif) ---
+                              activeColor: AppColors.primary,
                               subtitle: const Text(
                                 'Kipas bekerja otomatis berdasarkan sensor',
+                                // --- BERUBAH: Warna Sub-teks Radio Button ---
                                 style: TextStyle(
-                                    color: Colors.grey, fontSize: 10),
+                                    color: AppColors.textSecondary, fontSize: 10),
                               ),
                             ),
                             RadioListTile<int>(
@@ -220,12 +237,15 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
                               onChanged: (val) =>
                                   setState(() => _operatingMode = val!),
                               title: const Text('Mode Manual',
-                                  style: TextStyle(color: Colors.white)),
-                              activeColor: Colors.green,
+                                  // --- BERUBAH: Warna Teks Radio Button ---
+                                  style: TextStyle(color: AppColors.textMain)),
+                              // --- BERUBAH: Warna Lingkaran Radio Button (Aktif) ---
+                              activeColor: AppColors.primary,
                               subtitle: const Text(
                                 'Kontrol penuh kipas melalui dashboard HP',
+                                // --- BERUBAH: Warna Sub-teks Radio Button ---
                                 style: TextStyle(
-                                    color: Colors.grey, fontSize: 10),
+                                    color: AppColors.textSecondary, fontSize: 10),
                               ),
                             ),
                           ],
@@ -240,7 +260,8 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
                         child: ElevatedButton(
                           onPressed: _saveSettings,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
+                            // --- BERUBAH: Warna Latar Tombol Simpan ---
+                            backgroundColor: AppColors.primary,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(15),
                             ),
@@ -250,7 +271,8 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
                             style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Colors.white),
+                                // Tetap putih agar tulisan dalam tombol kontras
+                                color: Colors.white), 
                           ),
                         ),
                       ),
@@ -268,31 +290,44 @@ class _ControlSettingsScreenState extends State<ControlSettingsScreen> {
     return Container(
       padding: const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        // --- BERUBAH: Latar Belakang Kartu Input Sensor ---
+        color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(20),
+        // --- BERUBAH: Menambahkan border halus agar serasi ---
+        border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title,
               style: const TextStyle(
-                  color: Colors.white,
+                  // --- BERUBAH: Warna Judul Input Sensor ---
+                  color: AppColors.textMain,
                   fontSize: 12,
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           TextField(
             controller: controller,
             keyboardType: TextInputType.number,
-            style: const TextStyle(color: Colors.white),
+            // --- BERUBAH: Warna Angka/Nilai Input Sensor ---
+            style: const TextStyle(color: AppColors.textMain),
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: const TextStyle(color: Colors.grey),
+              // --- BERUBAH: Warna Teks Placeholder/Hint ---
+              hintStyle: const TextStyle(color: AppColors.textSecondary),
               filled: true,
-              fillColor: Colors.black,
+              // --- BERUBAH: Warna Kolom Input Sensor ---
+              fillColor: AppColors.background, 
               isDense: true,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(15),
-                borderSide: const BorderSide(color: Colors.grey),
+                // --- BERUBAH: Warna Garis Pinggir Input Sensor ---
+                borderSide: BorderSide(color: AppColors.textSecondary.withValues(alpha: 0.3)),
+              ),
+              // Menambahkan fokus border agar saat diklik terlihat jelas warnanya
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: const BorderSide(color: AppColors.primary),
               ),
             ),
           ),

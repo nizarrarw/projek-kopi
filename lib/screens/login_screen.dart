@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/supabase_service.dart';
+import '../constants/app_colors.dart'; // <-- IMPORT APP COLORS DITAMBAHKAN
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -64,20 +65,21 @@ class _LoginScreenState extends State<LoginScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error_outline, color: Colors.white),
+            const Icon(Icons.error_outline, color: Colors.white), // Tetap putih agar kontras di atas merah
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 pesan,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: Colors.white, // Tetap putih
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
           ],
         ),
-        backgroundColor: Colors.red.shade700,
+        // --- BERUBAH: Background SnackBar Error ---
+        backgroundColor: AppColors.error, 
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -91,70 +93,93 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      // --- BERUBAH: Background Scaffold Utama ---
+      backgroundColor: AppColors.background, 
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 80.0),
           child: Column(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 60,
-                backgroundColor: Color(0xFF1A1A1A),
-                child: Icon(Icons.coffee, size: 60, color: Colors.orange),
+                // --- BERUBAH: Latar belakang logo ---
+                backgroundColor: AppColors.primary, 
+                child: ClipOval(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Image.asset(
+                      'assets/icon/kopibaru_removebg.png',
+                      width: 120,
+                      height: 120,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 30),
               const Text(
                 'Selamat Datang',
                 style: TextStyle(
-                    color: Colors.green,
+                    // --- BERUBAH: Warna Judul ---
+                    color: AppColors.primary, 
                     fontSize: 32,
                     fontWeight: FontWeight.bold),
               ),
               const Text(
                 'Sistem Kendali Pengering Kopi',
-                style: TextStyle(color: Colors.grey, fontSize: 16),
+                // --- BERUBAH: Warna Sub-judul ---
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 16), 
               ),
               const SizedBox(height: 50),
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A1A1A),
+                  // --- BERUBAH: Warna Kotak Form ---
+                  color: AppColors.cardBg, 
                   borderRadius: BorderRadius.circular(25),
-                  border: Border.all(color: Colors.grey.withOpacity(0.3)),
+                  // --- BERUBAH: Warna Garis Pinggir Form ---
+                  border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.3)), 
                 ),
                 child: Column(
                   children: [
                     TextField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      style: const TextStyle(color: Colors.white),
+                      // --- BERUBAH: Warna Teks Inputan ---
+                      style: const TextStyle(color: AppColors.textMain), 
                       decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.email, color: Colors.green),
+                        // --- BERUBAH: Warna Ikon ---
+                        prefixIcon: Icon(Icons.email, color: AppColors.primary), 
                         hintText: 'Email',
-                        hintStyle: TextStyle(color: Colors.grey),
+                        // --- BERUBAH: Warna Placeholder/Hint ---
+                        hintStyle: TextStyle(color: AppColors.textSecondary), 
                         border: InputBorder.none,
                       ),
                     ),
-                    const Divider(color: Colors.grey),
+                    // --- BERUBAH: Garis Pemisah (Divider) ---
+                    Divider(color: AppColors.textSecondary.withValues(alpha: 0.3)), 
                     TextField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      style: const TextStyle(color: Colors.white),
+                      // --- BERUBAH: Warna Teks Inputan ---
+                      style: const TextStyle(color: AppColors.textMain), 
                       decoration: InputDecoration(
-                        prefixIcon:
-                            const Icon(Icons.lock, color: Colors.green),
+                        // --- BERUBAH: Warna Ikon ---
+                        prefixIcon: const Icon(Icons.lock, color: AppColors.primary), 
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePassword
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            color: Colors.grey,
+                            // --- BERUBAH: Warna Ikon Mata ---
+                            color: AppColors.textSecondary, 
                           ),
                           onPressed: () => setState(
                               () => _obscurePassword = !_obscurePassword),
                         ),
                         hintText: 'Password',
-                        hintStyle: const TextStyle(color: Colors.grey),
+                        // --- BERUBAH: Warna Placeholder/Hint ---
+                        hintStyle: const TextStyle(color: AppColors.textSecondary), 
                         border: InputBorder.none,
                       ),
                     ),
@@ -165,42 +190,64 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _handleLogin,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
+                          // --- BERUBAH: Latar Belakang Tombol ---
+                          backgroundColor: AppColors.primary, 
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
                           ),
                         ),
                         child: _isLoading
                             ? const CircularProgressIndicator(
-                                color: Colors.white)
+                                color: Colors.white) // Tetap putih untuk kontras
                             : const Text(
                                 'Masuk ke Akun',
                                 style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.white),
+                                    color: Colors.white), // Tetap putih
                               ),
                       ),
                     ),
                   ],
                 ),
               ),
-
-              // Lupa Password dan Daftar — rapat tanpa jarak besar, warna sama hijau
-              const SizedBox(height: 10),
+              const SizedBox(height: 16), 
+              
+              // ── 1. TOMBOL LUPA PASSWORD ──
               TextButton(
-                onPressed: () =>
-                    Navigator.pushNamed(context, '/forgot_password'),
+                onPressed: () => Navigator.pushNamed(context, '/forgot_password'),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero, 
+                  minimumSize: Size.zero,   
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap, 
+                ),
                 child: const Text(
                   'Lupa Password?',
-                  style: TextStyle(color: Colors.green),
+                  style: TextStyle(
+                    // --- BERUBAH: Warna Teks ---
+                    color: AppColors.primary, 
+                    fontSize: 14,
+                  ),
                 ),
               ),
+
+              const SizedBox(height: 12), 
+
+              // ── 2. TOMBOL DAFTAR AKUN ──
               TextButton(
                 onPressed: () => Navigator.pushNamed(context, '/register'),
+                style: TextButton.styleFrom(
+                  padding: EdgeInsets.zero, 
+                  minimumSize: Size.zero,   
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap, 
+                ),
                 child: const Text(
                   'Belum punya akun? Daftar Sekarang',
-                  style: TextStyle(color: Colors.green),
+                  style: TextStyle(
+                    // --- BERUBAH: Warna Teks ---
+                    color: AppColors.primary, 
+                    fontSize: 14,
+                  ),
                 ),
               ),
             ],

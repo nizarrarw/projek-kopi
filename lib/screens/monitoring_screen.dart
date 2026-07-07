@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import '../services/mqtt_service.dart';
 import '../services/supabase_service.dart';
+import '../constants/app_colors.dart'; // <-- IMPORT APP COLORS DITAMBAHKAN
 
 class MonitoringScreen extends StatefulWidget {
   final VoidCallback? onProfileTap;
@@ -60,19 +61,21 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
     });
 
     return Scaffold(
-      backgroundColor: Colors.black,
+      // --- BERUBAH: Background Utama ---
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: _isInitialLoading
-            ? const Center(child: CircularProgressIndicator(color: Colors.green))
+            // --- BERUBAH: Warna Loading Indicator ---
+            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
             : RefreshIndicator(
                 onRefresh: _initData,
-                color: Colors.green,
+                // --- BERUBAH: Warna Refresh Indicator ---
+                color: AppColors.primary,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    // Tinggi tersedia = tinggi layar dikurangi header
-                    const headerHeight = 175.0; // header + timestamp + mode badge + padding
-                    const gaps        = 15.0 * 2; // 2 gap antar 3 baris
-                    const padding     = 20.0 * 2; // padding atas bawah
+                    const headerHeight = 175.0; 
+                    const gaps        = 15.0 * 2; 
+                    const padding     = 20.0 * 2; 
                     final available   = constraints.maxHeight - headerHeight - gaps - padding;
                     final cardH       = (available / 3).clamp(100.0, 180.0);
 
@@ -94,11 +97,13 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                     children: [
                                       const Text('Monitoring',
                                           style: TextStyle(
-                                              color: Colors.white,
+                                              // --- BERUBAH: Warna Judul ---
+                                              color: AppColors.textMain,
                                               fontSize: 32,
                                               fontWeight: FontWeight.bold)),
                                       const Text('Sistem Pengeringan Kopi',
-                                          style: TextStyle(color: Colors.grey, fontSize: 16)),
+                                          // --- BERUBAH: Warna Sub-judul ---
+                                          style: TextStyle(color: AppColors.textSecondary, fontSize: 16)),
                                       const SizedBox(height: 5),
                                       Row(
                                         children: [
@@ -106,10 +111,11 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                             width: 8, height: 8,
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
+                                              // --- BERUBAH: Indikator Titik Koneksi ---
                                               color: mqtt.client?.connectionStatus?.state ==
                                                       MqttConnectionState.connected
-                                                  ? Colors.green
-                                                  : Colors.red,
+                                                  ? AppColors.success
+                                                  : AppColors.error,
                                             ),
                                           ),
                                           const SizedBox(width: 8),
@@ -119,11 +125,13 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                                 ? 'Connected'
                                                 : 'Disconnected',
                                             style: TextStyle(
+                                              // --- BERUBAH: Warna Teks Koneksi ---
                                               color: mqtt.client?.connectionStatus?.state ==
                                                       MqttConnectionState.connected
-                                                  ? Colors.green
-                                                  : Colors.red,
+                                                  ? AppColors.success
+                                                  : AppColors.error,
                                               fontSize: 12,
+                                              fontWeight: FontWeight.bold,
                                             ),
                                           ),
                                         ],
@@ -133,9 +141,11 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                   GestureDetector(
                                     onTap: widget.onProfileTap,
                                     child: const CircleAvatar(
-                                      backgroundColor: Color(0xFF1A1A1A),
+                                      // --- BERUBAH: Latar Belakang Avatar Profil ---
+                                      backgroundColor: AppColors.cardBg,
                                       radius: 25,
-                                      child: Icon(Icons.person, color: Colors.green),
+                                      // --- BERUBAH: Warna Ikon Avatar ---
+                                      child: Icon(Icons.person, color: AppColors.primary),
                                     ),
                                   ),
                                 ],
@@ -144,25 +154,29 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
 
                               // ── Timestamp ──
                               Text('Update: ${mqtt.timestamp}',
-                                  style: const TextStyle(color: Colors.grey, fontSize: 11)),
+                                  // --- BERUBAH: Warna Teks Timestamp ---
+                                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
                               const SizedBox(height: 10),
 
                               // ── Mode Badge ──
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
+                                  // --- BERUBAH: Latar Belakang Transparan Badge ---
                                   color: mqtt.mode == 'manual'
-                                      ? Colors.orange.withOpacity(0.2)
-                                      : Colors.green.withOpacity(0.2),
+                                      ? AppColors.warning.withValues(alpha: 0.2)
+                                      : AppColors.success.withValues(alpha: 0.2),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: mqtt.mode == 'manual' ? Colors.orange : Colors.green,
+                                    // --- BERUBAH: Warna Garis Pinggir Badge ---
+                                    color: mqtt.mode == 'manual' ? AppColors.warning : AppColors.success,
                                   ),
                                 ),
                                 child: Text(
                                   'Mode: ${mqtt.mode.toUpperCase()}',
                                   style: TextStyle(
-                                    color: mqtt.mode == 'manual' ? Colors.orange : Colors.green,
+                                    // --- BERUBAH: Warna Teks Badge ---
+                                    color: mqtt.mode == 'manual' ? AppColors.warning : AppColors.success,
                                     fontSize: 12,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -183,11 +197,12 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                         suffix: '°C',
                                         dec: 1,
                                         icon: Icons.thermostat,
-                                        color: curSuhu > mqtt.maxSuhu ? Colors.red : Colors.redAccent,
+                                        // --- BERUBAH: Warna Tema Kartu Suhu ---
+                                        color: curSuhu > mqtt.maxSuhu ? AppColors.error : AppColors.warning,
                                         isAlert: curSuhu > mqtt.maxSuhu,
                                         isLow: curSuhu < mqtt.minSuhu,
                                         onTap: () => Navigator.pushNamed(context, '/analytics',
-                                            arguments: {'title': 'Grafik Suhu (°C)', 'color': Colors.redAccent, 'value': '${mqtt.suhu}°C'}),
+                                            arguments: {'title': 'Grafik Suhu (°C)', 'color': AppColors.error, 'value': '${mqtt.suhu}°C'}),
                                       ),
                                     ),
                                     const SizedBox(width: 15),
@@ -199,11 +214,12 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                         suffix: '%',
                                         dec: 1,
                                         icon: Icons.water_drop,
-                                        color: curHum > mqtt.maxRh ? Colors.red : Colors.cyan,
+                                        // --- BERUBAH: Warna Tema Kartu Kelembaban ---
+                                        color: curHum > mqtt.maxRh ? AppColors.error : AppColors.info,
                                         isAlert: curHum > mqtt.maxRh,
                                         isLow: curHum < mqtt.minRh,
                                         onTap: () => Navigator.pushNamed(context, '/analytics',
-                                            arguments: {'title': 'Grafik Kelembaban (%)', 'color': Colors.cyan, 'value': '${mqtt.kelembapan}%'}),
+                                            arguments: {'title': 'Grafik Kelembaban (%)', 'color': AppColors.info, 'value': '${mqtt.kelembapan}%'}),
                                       ),
                                     ),
                                   ],
@@ -222,9 +238,10 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                   suffix: ' Lux',
                                   dec: 1,
                                   icon: Icons.wb_sunny,
-                                  color: Colors.orange,
+                                  // --- BERUBAH: Warna Tema Kartu Cahaya ---
+                                  color: AppColors.warning,
                                   onTap: () => Navigator.pushNamed(context, '/analytics',
-                                      arguments: {'title': 'Grafik Cahaya (Lux)', 'color': Colors.orange, 'value': '${mqtt.intensitas} Lux'}),
+                                      arguments: {'title': 'Grafik Cahaya (Lux)', 'color': AppColors.light, 'value': '${mqtt.intensitas} Lux'}),
                                 ),
                               ),
                               const SizedBox(height: 15),
@@ -261,19 +278,23 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                   margin: const EdgeInsets.only(top: 15),
                                   padding: const EdgeInsets.all(15),
                                   decoration: BoxDecoration(
-                                    color: Colors.red.withOpacity(0.2),
+                                    // --- BERUBAH: Background Peringatan ---
+                                    color: AppColors.error.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(15),
-                                    border: Border.all(color: Colors.red),
+                                    // --- BERUBAH: Garis Pinggir Peringatan ---
+                                    border: Border.all(color: AppColors.error),
                                   ),
                                   child: const Row(
                                     children: [
-                                      Icon(Icons.warning_amber_rounded, color: Colors.red),
+                                      // --- BERUBAH: Ikon Peringatan ---
+                                      Icon(Icons.warning_amber_rounded, color: AppColors.error),
                                       SizedBox(width: 10),
                                       Expanded(
                                         child: Text(
                                           'Peringatan: Parameter pengeringan melewati batas aman!',
                                           style: TextStyle(
-                                              color: Colors.red,
+                                              // --- BERUBAH: Teks Peringatan ---
+                                              color: AppColors.error,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12),
                                         ),
@@ -286,19 +307,23 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                                     margin: const EdgeInsets.only(top: 15),
                                     padding: const EdgeInsets.all(15),
                                     decoration: BoxDecoration(
-                                      color: Colors.blue.withOpacity(0.2),
+                                      // --- BERUBAH: Background Info/Low ---
+                                      color: AppColors.info.withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(15),
-                                      border: Border.all(color: Colors.blue),
+                                      // --- BERUBAH: Garis Pinggir Info/Low ---
+                                      border: Border.all(color: AppColors.info),
                                     ),
                                     child: const Row(
                                       children: [
-                                        Icon(Icons.info_outline, color: Colors.blue),
+                                        // --- BERUBAH: Ikon Info/Low ---
+                                        Icon(Icons.info_outline, color: AppColors.info),
                                         SizedBox(width: 10),
                                         Expanded(
                                           child: Text(
                                             'Info: Parameter pengeringan di bawah batas minimum!',
                                             style: TextStyle(
-                                                color: Colors.blue,
+                                                // --- BERUBAH: Teks Info/Low ---
+                                                color: AppColors.info,
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 12),
                                           ),
@@ -337,16 +362,23 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
         height: double.infinity,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isAlert ? Colors.red.withOpacity(0.1) : isLow ? Colors.blue.withOpacity(0.1) : const Color(0xFF1A1A1A),
+          // --- BERUBAH: Kartu Latar Putih Bersih atau Transparan Merah/Biru ---
+          color: isAlert ? AppColors.error.withValues(alpha: 0.1) : isLow ? AppColors.info.withValues(alpha: 0.1) : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
-          border: isAlert ? Border.all(color: Colors.red, width: 2) : isLow ? Border.all(color: Colors.blue, width: 2) : null,
+          // --- BERUBAH: Memberi garis halus agar kartu terlihat pop up di latar terang ---
+          border: isAlert 
+              ? Border.all(color: AppColors.error, width: 2) 
+              : isLow 
+                  ? Border.all(color: AppColors.info, width: 2) 
+                  : Border.all(color: AppColors.textSecondary.withValues(alpha: 0.15)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, color: color, size: 32),
             const SizedBox(height: 6),
-            Text(title, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+            // --- BERUBAH: Warna Judul Sensor ---
+            Text(title, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
             const SizedBox(height: 4),
             TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: prev, end: cur),
@@ -357,7 +389,8 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                 child: Text(
                   '${value.toStringAsFixed(dec)}$suffix',
                   style: const TextStyle(
-                      color: Colors.white,
+                      // --- BERUBAH: Warna Angka/Nilai Sensor ---
+                      color: AppColors.textMain,
                       fontSize: 22,
                       fontWeight: FontWeight.bold),
                 ),
@@ -380,8 +413,10 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
       height: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1A1A),
+        // --- BERUBAH: Kartu Latar Putih Bersih & Garis Halus ---
+        color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.15)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -389,13 +424,15 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
         children: [
           Row(
             children: [
+              // --- BERUBAH: Warna Ikon Kontroler ---
               Icon(Icons.settings_input_component,
-                  color: isOn ? Colors.green : Colors.grey, size: 16),
+                  color: isOn ? AppColors.primary : AppColors.textSecondary, size: 16),
               const SizedBox(width: 6),
               Expanded(
+                // --- BERUBAH: Warna Judul Kartu Kontrol ---
                 child: Text(title,
                     style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textMain,
                         fontSize: 11,
                         fontWeight: FontWeight.bold)),
               ),
@@ -404,16 +441,18 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // --- BERUBAH: Warna Status Mode ---
               Text('Mode: ${mqtt.mode.toUpperCase()}',
                   style: const TextStyle(
-                      color: Colors.green, fontSize: 9, fontWeight: FontWeight.bold)),
+                      color: AppColors.primary, fontSize: 9, fontWeight: FontWeight.bold)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     isOn ? 'ON' : 'OFF',
                     style: TextStyle(
-                        color: isOn ? Colors.green : Colors.grey,
+                        // --- BERUBAH: Warna Status ON/OFF ---
+                        color: isOn ? AppColors.primary : AppColors.textSecondary,
                         fontSize: 12,
                         fontWeight: FontWeight.bold),
                   ),
@@ -422,7 +461,8 @@ class _MonitoringScreenState extends State<MonitoringScreen> {
                     child: Switch(
                       value: isOn,
                       onChanged: mqtt.mode == 'manual' ? onChanged : null,
-                      activeColor: Colors.green,
+                      // --- BERUBAH: Warna Switch ---
+                      activeColor: AppColors.primary,
                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                   ),

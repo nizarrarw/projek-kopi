@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/supabase_service.dart';
+import '../constants/app_colors.dart'; // <-- IMPORT APP COLORS DITAMBAHKAN
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -118,17 +119,18 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         content: Row(
           children: [
             Icon(isError ? Icons.error_outline : Icons.check_circle_outline,
-                color: Colors.white),
+                color: Colors.white), // Tetap putih agar kontras
             const SizedBox(width: 10),
             Expanded(
               child: Text(pesan,
                   style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.bold)),
+                      color: Colors.white, fontWeight: FontWeight.bold)), // Tetap putih
             ),
           ],
         ),
+        // --- BERUBAH: Warna Notifikasi ---
         backgroundColor:
-            isError ? Colors.red.shade700 : Colors.green.shade700,
+            isError ? AppColors.error : AppColors.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         margin: const EdgeInsets.all(16),
@@ -140,11 +142,15 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      // --- BERUBAH: Background Utama ---
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.black,
+        // --- BERUBAH: AppBar Transparan ---
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          // --- BERUBAH: Warna Ikon Kembali ---
+          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
           onPressed: () => _dariResetLink
               ? Navigator.pushReplacementNamed(context, '/login')
               : Navigator.pop(context),
@@ -152,7 +158,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         title: Text(
           _dariResetLink ? 'Reset Password' : 'Ganti Password',
           style: const TextStyle(
-              color: Colors.white,
+              // --- BERUBAH: Warna Judul ---
+              color: AppColors.textMain,
               fontSize: 20,
               fontWeight: FontWeight.bold),
         ),
@@ -167,16 +174,19 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 _dariResetLink
                     ? 'Masukkan password baru untuk akun kamu.'
                     : 'Ubah password akun kamu.\nPastikan password baru minimal 6 karakter.',
-                style: const TextStyle(color: Colors.grey, fontSize: 14),
+                // --- BERUBAH: Warna Sub-judul ---
+                style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
               ),
               const SizedBox(height: 30),
 
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A1A1A),
+                  // --- BERUBAH: Latar Belakang Kotak Form ---
+                  color: AppColors.cardBg,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.grey.withOpacity(0.3)),
+                  // --- BERUBAH: Garis Pinggir Halus ---
+                  border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.15)),
                 ),
                 child: Column(
                   children: [
@@ -189,7 +199,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                         onToggle: () => setState(
                             () => _obscurePassLama = !_obscurePassLama),
                       ),
-                      const Divider(color: Colors.grey),
+                      // --- BERUBAH: Warna Divider ---
+                      Divider(color: AppColors.textSecondary.withValues(alpha: 0.3)),
                     ],
 
                     _buildPasswordField(
@@ -199,7 +210,8 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       onToggle: () => setState(
                           () => _obscurePassBaru = !_obscurePassBaru),
                     ),
-                    const Divider(color: Colors.grey),
+                    // --- BERUBAH: Warna Divider ---
+                    Divider(color: AppColors.textSecondary.withValues(alpha: 0.3)),
 
                     _buildPasswordField(
                       controller: _konfirmasiController,
@@ -220,20 +232,22 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _handleGantiPassword,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    disabledBackgroundColor: Colors.green.withOpacity(0.3),
+                    // --- BERUBAH: Warna Tombol ---
+                    backgroundColor: AppColors.primary,
+                    disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.3),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(15),
                     ),
                   ),
                   child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white)
+                      // Tetap putih agar kontras dengan tombol primer
+                      ? const CircularProgressIndicator(color: Colors.white) 
                       : const Text(
                           'Simpan Password Baru',
                           style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Colors.white),
+                              color: Colors.white), // Tetap putih
                         ),
                 ),
               ),
@@ -253,16 +267,20 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return TextField(
       controller: controller,
       obscureText: obscure,
-      style: const TextStyle(color: Colors.white),
+      // --- BERUBAH: Warna Teks Inputan ---
+      style: const TextStyle(color: AppColors.textMain),
       decoration: InputDecoration(
-        prefixIcon: const Icon(Icons.lock, color: Colors.green),
+        // --- BERUBAH: Warna Ikon Kunci ---
+        prefixIcon: const Icon(Icons.lock, color: AppColors.primary),
         suffixIcon: IconButton(
           icon: Icon(obscure ? Icons.visibility : Icons.visibility_off,
-              color: Colors.grey),
+              // --- BERUBAH: Warna Ikon Mata ---
+              color: AppColors.textSecondary),
           onPressed: onToggle,
         ),
         hintText: label,
-        hintStyle: const TextStyle(color: Colors.grey),
+        // --- BERUBAH: Warna Placeholder/Hint ---
+        hintStyle: const TextStyle(color: AppColors.textSecondary),
         border: InputBorder.none,
       ),
     );

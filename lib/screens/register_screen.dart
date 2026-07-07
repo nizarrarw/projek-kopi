@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/supabase_service.dart';
+import '../constants/app_colors.dart'; // <-- IMPORT APP COLORS DITAMBAHKAN
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -89,7 +90,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           children: [
             Icon(
               isError ? Icons.error_outline : Icons.check_circle_outline,
-              color: Colors.white,
+              color: Colors.white, // Tetap putih agar kontras dengan background
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -101,8 +102,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ],
         ),
+        // --- BERUBAH: Menggunakan warna notifikasi dari AppColors ---
         backgroundColor:
-            isError ? Colors.red.shade700 : Colors.green.shade700,
+            isError ? AppColors.error : AppColors.success,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -116,12 +118,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      // --- BERUBAH: Background Scaffold Utama ---
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.green),
+          // --- BERUBAH: Warna Ikon Back ---
+          icon: const Icon(Icons.arrow_back, color: AppColors.primary),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -134,75 +138,91 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const Text(
                 'Buat Akun Baru',
                 style: TextStyle(
-                    color: Colors.green,
+                    // --- BERUBAH: Warna Judul ---
+                    color: AppColors.primary,
                     fontSize: 32,
                     fontWeight: FontWeight.bold),
               ),
               const Text(
                 'Lengkapi data diri Anda untuk memulai',
-                style: TextStyle(color: Colors.grey, fontSize: 16),
+                // --- BERUBAH: Warna Sub-judul ---
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
               ),
               const SizedBox(height: 50),
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A1A1A),
+                  // --- BERUBAH: Latar Belakang Form ---
+                  color: AppColors.cardBg,
                   borderRadius: BorderRadius.circular(25),
+                  // --- BERUBAH: Garis Pinggir Form ---
                   border:
-                      Border.all(color: Colors.grey.withOpacity(0.3)),
+                      Border.all(color: AppColors.textSecondary.withValues(alpha: 0.3)),
                 ),
                 child: Column(
                   children: [
                     // Nama Lengkap
                     TextField(
                       controller: _nameController,
-                      style: const TextStyle(color: Colors.white),
+                      // --- BERUBAH: Warna Teks Inputan ---
+                      style: const TextStyle(color: AppColors.textMain),
                       textCapitalization: TextCapitalization.words,
                       decoration: const InputDecoration(
+                        // --- BERUBAH: Warna Ikon ---
                         prefixIcon:
-                            Icon(Icons.person, color: Colors.green),
+                            Icon(Icons.person, color: AppColors.primary),
                         hintText: 'Nama Lengkap',
-                        hintStyle: TextStyle(color: Colors.grey),
+                        // --- BERUBAH: Warna Placeholder/Hint ---
+                        hintStyle: TextStyle(color: AppColors.textSecondary),
                         border: InputBorder.none,
                       ),
                     ),
-                    const Divider(color: Colors.grey),
+                    // --- BERUBAH: Garis Pemisah (Divider) ---
+                    Divider(color: AppColors.textSecondary.withValues(alpha: 0.3)),
 
                     // Email
                     TextField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
-                      style: const TextStyle(color: Colors.white),
+                      // --- BERUBAH: Warna Teks Inputan ---
+                      style: const TextStyle(color: AppColors.textMain),
                       decoration: const InputDecoration(
+                        // --- BERUBAH: Warna Ikon ---
                         prefixIcon:
-                            Icon(Icons.email, color: Colors.green),
+                            Icon(Icons.email, color: AppColors.primary),
                         hintText: 'Email',
-                        hintStyle: TextStyle(color: Colors.grey),
+                        // --- BERUBAH: Warna Placeholder/Hint ---
+                        hintStyle: TextStyle(color: AppColors.textSecondary),
                         border: InputBorder.none,
                       ),
                     ),
-                    const Divider(color: Colors.grey),
+                    // --- BERUBAH: Garis Pemisah (Divider) ---
+                    Divider(color: AppColors.textSecondary.withValues(alpha: 0.3)),
 
                     // Password
                     TextField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      style: const TextStyle(color: Colors.white),
+                      // --- BERUBAH: Warna Teks Inputan ---
+                      style: const TextStyle(color: AppColors.textMain),
                       decoration: InputDecoration(
+                        // --- BERUBAH: Warna Ikon Kunci ---
                         prefixIcon:
-                            const Icon(Icons.lock, color: Colors.green),
+                            const Icon(Icons.lock, color: AppColors.primary),
                         suffixIcon: IconButton(
                           icon: Icon(
                             _obscurePassword
                                 ? Icons.visibility
                                 : Icons.visibility_off,
-                            color: Colors.grey,
+                            // --- BERUBAH: Warna Ikon Mata ---
+                            color: AppColors.textSecondary,
                           ),
                           onPressed: () => setState(
                               () => _obscurePassword = !_obscurePassword),
                         ),
                         hintText: 'Password (min. 6 karakter)',
-                        hintStyle: const TextStyle(color: Colors.grey),
+                        // --- BERUBAH: Warna Placeholder/Hint ---
+                        hintStyle: const TextStyle(color: AppColors.textSecondary),
                         border: InputBorder.none,
                       ),
                     ),
@@ -215,9 +235,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _handleRegister,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
+                          // --- BERUBAH: Warna Tombol ---
+                          backgroundColor: AppColors.primary,
+                          // --- BERUBAH: Warna Tombol saat Nonaktif (Loading) ---
                           disabledBackgroundColor:
-                              Colors.green.withOpacity(0.3),
+                              AppColors.primary.withValues(alpha: 0.3),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(15),
                           ),
@@ -243,7 +265,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   onPressed: () => Navigator.pop(context),
                   child: const Text(
                     'Sudah punya akun? Masuk',
-                    style: TextStyle(color: Colors.green),
+                    // --- BERUBAH: Warna Teks Bawah ---
+                    style: TextStyle(color: AppColors.primary),
                   ),
                 ),
               ),
