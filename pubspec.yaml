@@ -44,10 +44,8 @@ dependencies:
   open_file: ^3.3.2
   path_provider: ^2.1.2
   google_fonts: ^6.2.1
-
-dependency_overrides:
-  win32: ^6.1.0
-  share_plus_platform_interface: ^3.4.0
+  archive: ^3.6.1       # Untuk membuat file ZIP
+  share_plus: ^7.2.2   # Untuk memunculkan popup "Save to Device / Bagikan"
 
 dev_dependencies:
   flutter_test:
